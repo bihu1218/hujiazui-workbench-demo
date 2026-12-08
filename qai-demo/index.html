@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#15372d">
+<title>胡家嘴 QAI｜新版公开演示</title>
+<style>
+:root{color-scheme:light;font-family:"Microsoft YaHei",system-ui,sans-serif;color:#152c24;background:#f6f4ed;line-height:1.55}
+*{box-sizing:border-box}body{margin:0}main{max-width:1060px;margin:auto;padding:0 20px 40px}
+header{margin:0 -20px 22px;padding:24px 20px 27px;background:#15372d;color:#fff}
+.brand{font-weight:700;color:#d2efdc;margin:0 0 9px;font-size:14px}h1{font-size:clamp(29px,6vw,46px);line-height:1.15;margin:0 0 12px}
+p{margin:0 0 14px}header p{max-width:40em}nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+nav a{display:flex;min-height:51px;align-items:center;justify-content:center;text-align:center;background:#e4eee5;color:#164a39;border:1px solid #bdcfc4;border-radius:8px;font-weight:700;text-decoration:none;font-size:clamp(13px,3vw,18px)}
+nav a:focus-visible,summary:focus-visible{outline:3px solid #a05612;outline-offset:3px}
+section{margin:20px 0 28px;padding:15px;background:white;border:1px solid #cfdacf;border-radius:12px;scroll-margin-top:8px}
+section h2{font-size:24px;margin:0 0 5px;line-height:1.25}figure{margin:0}
+figure img{display:block;max-width:100%;height:auto;border:1px solid #cfdbd1;border-radius:8px;margin:10px auto 0}
+figcaption{font-size:14px;color:#41564b;margin:8px 0 4px}.next{font-weight:700;color:#164a39;text-underline-offset:3px}
+footer{font-size:14px;color:#41564b}footer p{margin:0}
+</style>
+</head>
+<body>
+<main>
+<header>
+<p class="brand">胡家嘴农业 · QAI 公开演示</p>
+<h1>一笔单，从客户下单到老板对账</h1>
+<p>点下面三步，看胡家嘴新版的实际系统画面。页面里用的是测试资料。</p>
+</header>
+<nav aria-label="演示步骤"><a href="#orders">客户下单</a><a href="#delivery">公司发货</a><a href="#accounts">老板对账</a></nav>
+<section id="orders" aria-labelledby="order-title">
+<h2 id="order-title">客户下单</h2>
+<p>顾客选一盒 60 枚土鸡蛋，提交后拿到订单号。点订单状态能看商家处理到了哪一步。</p>
+<figure><img src="order.png" width="1352" height="92" alt="新版自有商城返回测试订单号"><figcaption>胡家嘴 QAI 新版实测画面 · 客户端</figcaption></figure>
+<a class="next" href="#delivery">下一步，看公司怎么发货</a>
+</section>
+<section id="delivery" aria-labelledby="delivery-title">
+<h2 id="delivery-title">公司发货</h2>
+<p>公司把同一笔单分成 40 枚和 20 枚两趟配送。两趟都签收后，工作台上显示 60 枚全部送到。</p>
+<figure><img src="delivery.png" width="1660" height="1132" alt="同一商城订单的配送子单，两笔分别签收 40 枚和 20 枚"><figcaption>胡家嘴 QAI 新版实测画面 · 发货</figcaption></figure>
+<a class="next" href="#accounts">下一步，看老板怎么对账</a>
+</section>
+<section id="accounts" aria-labelledby="accounts-title">
+<h2 id="accounts-title">老板对账</h2>
+<p>老板按原订单号看账。测试单应收 50 元，手工登记收款 50 元，余额是 0 元。导出的对账表也能找到同一笔。</p>
+<figure><img src="accounts.png" width="2152" height="930" alt="同一商城订单显示应付 50 元，已收 50 元，余额 0 元"><figcaption>胡家嘴 QAI 新版实测画面 · 对账</figcaption></figure>
+</section>
+<footer><p>演示记录供现场参观。图片中的订单和款项均为测试。</p><p>画面对照版本 2026 年 12 月 8 日 · 自有商城与工作台</p></footer>
+</main>
+</body></html>
