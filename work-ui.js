@@ -27,12 +27,15 @@ const subtitles={
 function find(xs,id){return xs.find(x=>x.id===id);}
 function esc(v){return escapeText(v);}
 function infoRow(title,detail,...controls){return row(esc(title),esc(detail),controls.filter(Boolean).length?'<div class="work-actions">'+controls.join('')+'</div>':'');}
-function persist(message){
-  let saved=true;
-  try{localStorage.setItem(key,JSON.stringify({version:4,data:all}));}catch{saved=false;}
+function saveLocalWork(state){localStorage.setItem(key,JSON.stringify({version:4,data:state}));}
+function showSaved(message){
   if(byId('detail').open)byId('detail').close();
   render(false);
-  say(message+(saved?'':' 本浏览器未能持久保存。'));
+  say(message);
+}
+function persist(message){
+  try{saveLocalWork(all);}catch{message+=' 本浏览器未能持久保存。';}
+  showSaved(message);
 }
 function editBtn(kind,id,label='编辑'){return button('edit:'+kind+':'+id,label);}
 function detailBtn(kind,id,label='查看'){return button('view:'+kind+':'+id,label);}
@@ -92,8 +95,10 @@ function inventory(){
      (all.purchases.map(x=>infoRow(x.id+' · '+x.item,x.vendor+' · '+num(x.quantity)+' '+x.unit+' · '+x.date,editBtn('purchases',x.id))).join('')||empty('暂无采购入库。')));
 }
 function patrol(){
- return heading('巡查记录','同时管理多个鸡群的巡查与复查')+panel('巡查台账',actions(add('inspections','新增巡查记录'))+
-  search('搜索巡查单')+list('巡查记录',all.inspections.map(x=>infoRow(x.id+' · '+x.batch,x.date+' · '+x.owner+' · '+x.status+' · '+x.finding,
+ return heading('巡查记录','同时管理多个鸡群的巡查与复查')+panel('巡查台账',
+  actions(add('inspections','新增巡查记录'),button('inspection-photo','照片打卡'))+
+  search('搜索巡查单')+list('巡查记录',all.inspections.map(x=>infoRow(x.id+' · '+x.batch,
+    [x.date,x.owner,x.status,x.hasPhoto?'已拍照打卡':'',x.finding].filter(Boolean).join(' · '),
     detailBtn('inspections',x.id),x.status==='待复查'?editBtn('inspections',x.id):'',x.status==='待复查'?button('review:'+x.id,'登记复查'):'')).join('')));
 }
 function orders(){
@@ -169,6 +174,39 @@ function select(label,key,options){return '<label>'+label+'<select name="'+key+'
 const idField=x=>input('自定义编号（可空）','id',x.id,'text','maxlength="36" placeholder="留空自动编号"');
 const dayField=(x,label='日期')=>input(label,'date',x.date||day,'date','required');
 const numbers=(label,key,val,min=0)=>input(label,key,val,'number','required min="'+min+'" step="1"');
+const inspectionDay=()=>work.businessDay();
+const inspectionTime=new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',dateStyle:'medium',timeStyle:'medium'});
+
+function photoFields(){
+ return '<label>现场拍照<input type="file" id="inspection-camera" accept="image/*" capture="environment"></label>'+
+   '<label>从相册上传<input type="file" id="inspection-album" accept="image/*"></label>';
+}
+
+async function encodeInspectionPhoto(form){
+ const file=form.querySelector('#inspection-camera').files[0]||form.querySelector('#inspection-album').files[0];
+ if(!file)throw new Error('请拍照或从相册选择一张照片。');
+ if(file.size>30*1024*1024)throw new Error('原照片超过 30 MB，请选择较小的照片。');
+ const picture=new Image();
+ try{
+   picture.src=await new Promise((resolve,reject)=>{
+     const reader=new FileReader();
+     reader.onload=()=>resolve(reader.result);
+     reader.onerror=()=>reject(reader.error);
+     reader.readAsDataURL(file);
+   });
+   await picture.decode();
+ }catch{throw new Error('照片无法读取，请重新拍照或选择 JPG、PNG 照片。');}
+ const maxSide=1080;
+ const ratio=Math.min(1,maxSide/Math.max(picture.naturalWidth,picture.naturalHeight));
+ const canvas=document.createElement('canvas');
+ canvas.width=Math.max(1,Math.round(picture.naturalWidth*ratio));
+ canvas.height=Math.max(1,Math.round(picture.naturalHeight*ratio));
+ const ctx=canvas.getContext('2d');
+ ctx.fillStyle='#fff';
+ ctx.fillRect(0,0,canvas.width,canvas.height);
+ ctx.drawImage(picture,0,0,canvas.width,canvas.height);
+ return canvas.toDataURL('image/jpeg',0.72).split(',')[1];
+}
 function formFields(kind,x,editing){
  const id=editing?'':idField(x);
  const batchOptions=selector(all.batches,x.batch,r=>r.id+' · '+name(all.farms,r.farm));
@@ -185,7 +223,9 @@ function formFields(kind,x,editing){
  if(kind==='contracts')return input('协议编号','number',x.number,'text','required'+(editing?' readonly':''))+input('版本','version',x.version||'V1','text','required'+(editing?' readonly':''))+
   input('合作方','partner',x.partner,'text','required')+input('起始日期','start',x.start||day,'date','required')+input('截止日期','end',x.end||'2026-12-31','date','required')+
   numbers('公司比例（%）','company',x.company??30)+numbers('养殖方比例（%）','grower',x.grower??50)+numbers('村集体比例（%）','village',x.village??20);
- if(kind==='inspections')return id+select('鸡群批次','batch',batchOptions)+dayField(x)+input('巡查人员','owner',x.owner,'text','required maxlength="40"')+textarea('巡查事项','finding',x.finding);
+ if(kind==='inspections')return id+select('鸡群批次','batch',batchOptions)+
+   '<label>巡查日期（北京时间）<input id="inspection-date" readonly value="'+esc(editing?x.date:inspectionDay())+'"></label>'+
+   input('巡查人员','owner',x.owner,'text','required maxlength="40"')+textarea('巡查事项','finding',x.finding);
  if(kind==='followups')return dayField(x)+textarea('跟进内容','content',x.content);
  if(kind==='shipments'){
    const order=find(all.orderList,x.order);
@@ -203,10 +243,19 @@ function formFields(kind,x,editing){
  return '';
 }
 let modalState=null;
-function showForm(kind,x={},editing=false){
- modalState={kind,x,editing};const title=(editing?'编辑':({shipments:'新增',receipts:'登记',settlements:'生成',followups:'登记'}[kind]||'新增'))+display[kind];
- modal(esc(title),'<form class="form" id="work-form">'+formFields(kind,x,editing)+'<div><button type="submit" class="btn primary">保存</button></div></form>');
+function showForm(kind,x={},editing=false,{photo=false}={}){
+ modalState={kind,x,editing,photo};
+ const title=photo?'照片打卡':(editing?'编辑':({shipments:'新增',receipts:'登记',settlements:'生成',followups:'登记'}[kind]||'新增'))+display[kind];
+ modal(esc(title),'<form class="form" id="work-form">'+formFields(kind,x,editing)+
+   (photo?photoFields()+'<p class="muted">这张测试照片只保存在当前浏览器。</p>':'')+
+   '<p class="notice" id="work-form-error" role="alert" hidden></p><div><button type="submit" class="btn primary">'+
+   (photo?'提交打卡':'保存')+'</button></div></form>');
  if(kind==='stock')syncStockFields();
+ if(kind==='inspections'&&!editing){
+   const field=byId('inspection-date');
+   const timer=setInterval(()=>{field.value=inspectionDay();},1000);
+   byId('detail').addEventListener('close',()=>clearInterval(timer),{once:true});
+ }
 }
 function syncStockFields(){
  const frm=byId('work-form'),isEgg=frm?.querySelector('[name=item]')?.value==='鲜蛋';
@@ -239,6 +288,11 @@ function details(kind,id){
   ['cost','profit','fen'].includes(k)||kind==='settlements'&&['company','grower','village'].includes(k)?money(v):
   kind==='contracts'&&['company','grower','village'].includes(k)?v+'%':esc(v)]);
  let more='';
+ if(kind==='inspections'){
+   if(rec.recordedAt)displayed.push(['登记时间（北京时间）',esc(inspectionTime.format(new Date(rec.recordedAt)))]);
+   if(rec.photoData)more='<h3>打卡照片</h3><img class="inspection-photo" alt="巡查打卡照片" src="data:image/jpeg;base64,'+
+     esc(rec.photoData)+'">';
+ }
  if(kind==='stock'){
    more='<h3>批次去向</h3>'+(all.shipments.filter(x=>x.lot===id).map(s=>infoRow(s.order+' · '+s.id,num(s.quantity)+' '+units(rec.item)+' · '+s.status+(s.proof?' · '+s.proof:''))).join('')||empty('暂无交付。'));
  }
@@ -257,6 +311,7 @@ document.addEventListener('click',event=>{
   if(what==='reset-work')modal('重开经营账套','<p>清除本浏览器新增的客户、批次、协议和业务单据。监控点位与知识资料保留。</p>'+actions(button('reset-confirm-work','确认重开',true)));
   if(what==='reset-confirm-work'){all=work.fresh();reportDay=day;orderFilter='';customerFilter='';persist('经营账套已重开。');}
   if(what==='create')showForm(a);
+  if(what==='inspection-photo')showForm('inspections',{},false,{photo:true});
   if(what==='edit')showForm(a,find(all[a],v),true);
   if(what==='view')details(a,v);
   if(what==='follow')showForm('followups',{customer:a});
@@ -279,12 +334,31 @@ document.addEventListener('click',event=>{
   }
  }catch(error){say(error.message);}
 });
-document.addEventListener('submit',event=>{
+document.addEventListener('submit',async event=>{
  if(event.target.getAttribute('id')!=='work-form'||!modalState)return;
  event.preventDefault();
  const values=Object.fromEntries(new FormData(event.target));
  const context=modalState;
+ const submitButton=event.target.querySelector('[type=submit]');
+ if(submitButton.disabled)return;
+ const errorOutput=byId('work-form-error');
+ if(errorOutput)errorOutput.hidden=true;
+ submitButton.disabled=true;
  try{
+  if(context.photo){
+   const photoData=await encodeInspectionPhoto(event.target);
+   const latest=JSON.parse(localStorage.getItem(key));
+   const current=latest?.version===4?latest.data:all;
+   const next={...current,inspections:current.inspections.slice()};
+   const row=work.create(next,'inspections',{...context.x,...values});
+   row.hasPhoto=true;
+   row.photoData=photoData;
+   try{saveLocalWork(next);}catch{throw new Error('浏览器未能保存照片，请检查可用空间或选一张较小的照片。');}
+   all=next;
+   modalState=null;
+   showSaved('照片打卡已保存。');
+   return;
+  }
   if(context.kind==='action'){work.action(all,context.k,context.id,values.result);}
   else{
    const merged={...context.x,...values};
@@ -293,7 +367,10 @@ document.addEventListener('submit',event=>{
    if(context.kind==='reports')reportDay=result.date;
   }
   modalState=null;persist('记录已保存。');
- }catch(error){say(error.message);}
+ }catch(error){
+  if(errorOutput){errorOutput.textContent=error.message;errorOutput.hidden=false;}
+  else say(error.message);
+ }finally{submitButton.disabled=false;}
 });
 document.addEventListener('input',event=>{
  if(event.target.id!=='work-search')return;
@@ -301,6 +378,10 @@ document.addEventListener('input',event=>{
  for(const row of byId('work-list').querySelectorAll('.list-row'))row.hidden=!row.textContent.toLowerCase().includes(term);
 });
 document.addEventListener('change',event=>{
+ const photoInputs={'inspection-camera':'inspection-album','inspection-album':'inspection-camera'};
+ if(Object.hasOwn(photoInputs,event.target.id)&&event.target.files.length){
+   byId(photoInputs[event.target.id]).value='';
+ }
  if(event.target.id==='report-day'&&event.target.value){reportDay=event.target.value;render(false);}
  if(event.target.name==='item'&&event.target.closest('#work-form')&&modalState?.kind==='stock')syncStockFields();
 });

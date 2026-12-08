@@ -5,6 +5,8 @@
 })(typeof globalThis==='object'?globalThis:this,function(){
   'use strict';
   const DAY='2026-12-06';
+  const shanghaiDay=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'});
+  const businessDay=(instant=new Date())=>shanghaiDay.format(instant);
   function ensure(cond,message){if(!cond)throw new Error(message);}
   function clean(value,label,max=100){
     const x=String(value??'').trim();ensure(x&&x.length<=max,'请核对'+label+'。');return x;
@@ -46,6 +48,11 @@
       contracts:[{id:'XY-01/V1',number:'XY-01',version:'V1',partner:'测试合作方',start:'2026-01-01',end:'2026-12-31',company:30,grower:50,village:20,status:'已确认'}],
       inspections:[]
     };
+  }
+  function inspectionFields(state,x,day){
+    const batch=get(state.batches,x.batch,'请选择鸡群批次。');
+    ensure(day>=batch.date,'巡查日期不能早于入栏。');
+    return {batch:batch.id,owner:clean(x.owner,'巡查人员',40),finding:clean(x.finding,'巡查事项',280)};
   }
   function create(state,kind,x){
     const idFor=(rows,prefix)=>x.id?.trim()?identifier(x.id,'编号'):next(rows,prefix);
@@ -116,9 +123,9 @@
       return insert(state.contracts,{id:number+'/'+version,number,version,start,end,partner:clean(x.partner,'合作方'),company,grower,village,status:'待确认'},'协议编号和版本');
     }
     if(kind==='inspections'){
-      const batch=get(state.batches,x.batch,'请选择鸡群批次。'),day=date(x.date);
-      ensure(day>=batch.date,'巡查日期不能早于入栏。');
-      return insert(state.inspections,{id:idFor(state.inspections,'XC'),batch:batch.id,date:day,owner:clean(x.owner,'巡查人员',40),finding:clean(x.finding,'巡查事项',280),status:'待复查'});
+      const instant=new Date(),day=businessDay(instant);
+      return insert(state.inspections,{id:idFor(state.inspections,'XC'),date:day,recordedAt:instant.toISOString(),
+        ...inspectionFields(state,x,day),status:'待复查'});
     }
     if(kind==='settlements'){
       const order=get(state.orderList,x.order,'请选择订单。'),rule=get(state.contracts,x.contract,'请选择已确认协议。');
@@ -156,8 +163,12 @@
     if(kind==='stock')ensure(!state.shipments.some(x=>x.lot===id),'已配货批次不能直接改入库数量。');
     if(kind==='orderList')ensure(!state.shipments.some(x=>x.order===id),'已分配配送任务的订单不能直接改数量和价格。');
     if(kind==='contracts')ensure(old.status==='待确认','已确认协议请新增版本。');
-    if(kind==='inspections')ensure(old.status==='待复查','已复查巡查单请另建复查记录。');
-    ensure(['reports','batches','stock','purchases','orderList','contracts','inspections'].includes(kind),'该记录不能直接修改。');
+    if(kind==='inspections'){
+      ensure(old.status==='待复查','已复查巡查单请另建复查记录。');
+      rows[index]={...old,...inspectionFields(state,{...old,...patch},old.date)};
+      return rows[index];
+    }
+    ensure(['reports','batches','stock','purchases','orderList','contracts'].includes(kind),'该记录不能直接修改。');
     const input={...old,...patch,id};
     if(kind==='orderList'&&patch.price===undefined)input.price=(old.unitFen/100).toFixed(2);
     if(kind==='contracts'){input.number=old.number;input.version=old.version;}
@@ -202,5 +213,5 @@
     const lot=find(state.stock,id);
     return lot?lot.quantity-state.shipments.filter(x=>x.lot===id).reduce((n,x)=>n+x.quantity,0):0;
   }
-  return {DAY,fresh,create,edit,action,finance,available};
+  return {DAY,fresh,create,edit,action,finance,available,businessDay};
 });
