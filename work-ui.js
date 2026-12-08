@@ -97,6 +97,8 @@ function inventory(){
 function patrol(){
  return heading('巡查记录','同时管理多个鸡群的巡查与复查')+panel('巡查台账',
   actions(add('inspections','新增巡查记录'),button('inspection-photo','照片打卡'))+
+  '<div class="notice">两台手机要查看同一条巡查，请先连 NetBird，再登录共享巡查。</div>'+
+  actions('<a class="btn" href="http://100.73.63.234:8784/workbench#patrol" rel="noreferrer">进入共享巡查</a>')+
   search('搜索巡查单')+list('巡查记录',all.inspections.map(x=>infoRow(x.id+' · '+x.batch,
     [x.date,x.owner,x.status,x.hasPhoto?'已拍照打卡':'',x.finding].filter(Boolean).join(' · '),
     detailBtn('inspections',x.id),x.status==='待复查'?editBtn('inspections',x.id):'',x.status==='待复查'?button('review:'+x.id,'登记复查'):'')).join('')));
