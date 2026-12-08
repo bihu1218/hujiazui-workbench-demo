@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none'">
+  <title>胡家嘴自有商城 · 公开演示</title>
+  <link rel="stylesheet" href="./shop.css">
+  <script src="./shop-ui.js" defer></script>
+</head>
+<body>
+  <header class="banner">
+    <div class="wrap">
+      <nav aria-label="商城导航">
+        <a href="../" class="brand" aria-label="胡家嘴，返回案例首页">胡家嘴</a>
+        <a href="#checkout" class="tag">查看演示订单 ↓</a>
+      </nav>
+      <p class="demo-label">公开演示</p>
+      <h1>胡家嘴自有商城</h1>
+      <p>选择商品规格和数量，查看示例小计并生成演示回执。</p>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="shop-section" aria-labelledby="catalog-title">
+      <h2 id="catalog-title">选购商品</h2>
+      <p class="muted">价格和配送方式均为演示示例。输入数量即可选中该规格。</p>
+      <div class="catalog" id="catalog"></div>
+      <noscript><p class="notice">启用 JavaScript 后可体验选购和生成演示回执。</p></noscript>
+    </section>
+    <section class="shop-section panel" id="checkout" aria-labelledby="checkout-title">
+      <h2 id="checkout-title">演示订单</h2>
+      <p id="cart" aria-live="polite">请先选择商品规格和数量。</p>
+      <ul class="order-lines" id="cart-lines" hidden></ul>
+      <form id="checkout-form">
+        <label class="delivery-label">示例配送方式
+          <select id="delivery-mode">
+            <option value="local">同城配送</option>
+            <option value="express">快递</option>
+          </select>
+        </label>
+        <button type="submit" id="submit-order" disabled>生成演示回执</button>
+      </form>
+      <p class="muted checkout-note">回执仅在当前页面显示，无法用于支付或配送。</p>
+      <section id="order-receipt" class="notice" role="status" hidden></section>
+    </section>
+  </main>
+  <footer><div class="wrap">湖北胡家嘴生态农业有限公司 · 商城公开演示</div></footer>
+</body>
+</html>

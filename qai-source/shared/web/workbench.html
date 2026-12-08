@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#214c3c">
+<title>胡家嘴｜经营工作台</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/shared.css">
+<link rel="stylesheet" href="/growth.css">
+<script src="/shared-bridge.js" defer></script>
+<script src="/app.js" defer></script>
+<script src="/ops-core.js" defer></script>
+<script src="/ops-ui.js" defer></script>
+<script src="/work-core.js" defer></script>
+<script src="/work-ui.js" defer></script>
+<script src="/growth-ui.js" defer></script>
+<script src="/accounts-ui.js" defer></script>
+</head>
+<body class="shared-workbench">
+<header class="top"><div class="top-inner"><a class="brand" href="#home"><b>胡</b><span>胡家嘴<small>经营工作台</small></span></a><div class="workspace-identity"><span id="hjz-test" class="workspace-test" hidden>测试版</span><span id="hjz-user"></span></div><nav class="session-actions" aria-label="账号操作"><a href="/imports">Excel 导入</a><a href="/sales" id="hjz-sales" hidden>商城订单</a><button type="button" id="hjz-refresh" aria-label="刷新数据">刷新</button><button type="button" id="hjz-logout" aria-label="退出登录">退出</button></nav></div></header>
+<div class="shell"><aside class="side" aria-label="全部功能" id="side"></aside><main id="main" tabindex="-1"></main></div>
+<nav class="mobile" id="mobile" aria-label="手机导航"></nav>
+<dialog id="detail" aria-labelledby="detail-title"><form method="dialog"><button class="close" aria-label="关闭详情">×</button></form><div id="detail-body"></div></dialog>
+<div id="message" role="status" aria-live="polite" hidden></div>
+<script id="hjz-shared-snapshot" type="application/json">__HJZ_SNAPSHOT__</script>
+<noscript>请在浏览器启用 JavaScript 后打开。</noscript>
+</body>
+</html>

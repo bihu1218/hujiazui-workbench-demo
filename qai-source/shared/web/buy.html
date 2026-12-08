@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{TITLE}}</title>
+  <meta name="description" content="{{DESCRIPTION}}">
+  <meta property="og:title" content="{{TITLE}}">
+  <meta property="og:description" content="{{DESCRIPTION}}">
+  <meta property="og:type" content="{{PAGE_TYPE}}">
+  {{PAGE_META}}
+  <link rel="stylesheet" href="/buy.css">
+  <script src="/buy.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-width header-inner">
+      <a class="brand" href="/buy" data-keep-source aria-label="胡家嘴采购首页">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>胡家嘴</span>
+      </a>
+      <a class="header-link" href="#inquiry">采购询价 <span aria-hidden="true">↓</span></a>
+    </div>
+  </header>
+  <main class="site-width">
+    {{DEMO_NOTICE}}
+    <div class="page-grid">
+      {{PAGE_CONTENT}}
+      <section class="inquiry" id="inquiry" aria-labelledby="inquiry-title">
+        <h2 id="inquiry-title">提交采购询价</h2>
+        <p class="inquiry-intro">告诉我们您的需求，方便联系确认规格、价格和交货安排。</p>
+        <form id="inquiry-form" action="/api/public/inquiries" method="post" data-article-id="{{ARTICLE_ID}}">
+          <fieldset id="inquiry-fields" disabled>
+            <div class="fields-grid">
+              <label>
+                <span>采购单位</span>
+                <input name="company" autocomplete="organization" maxlength="80" required>
+              </label>
+              <label>
+                <span>联系人</span>
+                <input name="name" autocomplete="name" maxlength="40" required>
+              </label>
+              <label class="wide">
+                <span>联系方式</span>
+                <input name="contact" placeholder="手机号或微信号" minlength="6" maxlength="60" required>
+              </label>
+              <label class="wide">
+                <span>预计采购数量（枚）<small>选填</small></span>
+                <input name="quantity" type="number" inputmode="numeric" min="1" max="200000" step="1">
+              </label>
+              <label class="wide">
+                <span>采购备注<small>选填</small></span>
+                <textarea name="note" rows="2" maxlength="400" placeholder="可填写收货地、交货时间或采购频次"></textarea>
+              </label>
+            </div>
+            <label class="consent">
+              <input name="consent" type="checkbox" required>
+              <span>我同意湖北胡家嘴生态农业有限公司使用本次填报信息，与我联系并处理这次采购询价。</span>
+            </label>
+            <button class="submit-button" type="submit">提交询价</button>
+          </fieldset>
+          <noscript><p class="notice">请启用 JavaScript 后提交询价。</p></noscript>
+          <p id="inquiry-result" class="result" role="status" aria-live="polite" tabindex="-1"></p>
+        </form>
+      </section>
+    </div>
+    {{ARTICLE_LIST}}
+  </main>
+  <footer class="site-footer">
+    <div class="site-width footer-inner">
+      <span>湖北胡家嘴生态农业有限公司</span>
+      <a href="https://zscqj.hubei.gov.cn/fbjd/zc/qtzdgkwj/202509/t20250903_5762490.shtml">湖北省优势商标名录（第4批，序号130）</a>
+    </div>
+  </footer>
+</body>
+</html>

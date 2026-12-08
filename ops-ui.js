@@ -1,9 +1,13 @@
 'use strict';
 const ops = window.FarmOps;
+const sharedOps = window.HJZShared;
 const opsKey = 'hujiazui-test-v3';
 const escapeText = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let book;
-try {
+if(sharedOps){
+  book=sharedOps.snapshot.aux;
+  sharedOps.subscribe(snapshot=>{book=snapshot.aux;});
+}else try {
   const saved = JSON.parse(localStorage.getItem(opsKey));
   book = saved?.version===3?saved.book:ops.fresh();
 } catch {book=ops.fresh();}
@@ -12,10 +16,17 @@ let pointPage = 0;
 let qDoc = '';
 const cameraPageSize = 10;
 const opts = (rows,selected) => rows.map(([id,name])=>'<option value="'+escapeText(id)+'"'+(id===selected?' selected':'')+'>'+escapeText(name)+'</option>').join('');
-const farmOptions = selected => opts(ops.farms.map(x=>[x.id,x.name+' · '+x.owner]),selected);
-const farmLabel = id => ops.farms.find(x=>x.id===id)?.name || id;
+const farmList=()=>sharedOps?sharedOps.snapshot.work.farms:ops.farms;
+const farmOptions = selected => opts(farmList().map(x=>[x.id,x.name+(x.owner?' · '+x.owner:'')]),selected);
+const farmLabel = id => farmList().find(x=>x.id===id)?.name || id;
 const truckLabel = id => ops.drivers.find(x=>x.id===id)?.name || id;
-const b = (action,label,primary=false) => '<button type="button" class="btn'+(primary?' primary':'')+'" data-x="'+action+'">'+label+'</button>';
+function canUseOpsButton(action){
+  const key=action.split(':')[0];
+  if(['new-point','import-points'].includes(key))return canEditFeature('monitor');
+  if(['doc-new','doc-review','doc-approve'].includes(key))return canEditFeature('library');
+  return true;
+}
+const b = (action,label,primary=false) => !canUseOpsButton(action)?'':'<button type="button" class="btn'+(primary?' primary':'')+'" data-x="'+action+'">'+label+'</button>';
 const submit = label => '<div><button type="submit" class="btn primary">'+label+'</button></div>';
 const field = (label,name,value='',type='text',extra='') => '<label>'+label+'<input name="'+name+'" type="'+type+'" value="'+escapeText(value)+'" required '+extra+'></label>';
 const sel=(label,name,options)=>'<label>'+label+'<select name="'+name+'">'+options+'</select></label>';
@@ -28,7 +39,7 @@ const progressNav = () => '<nav class="steps" aria-label="本单路径">'+[
 ].map(([route,label])=>'<a href="#'+route+'"'+(route===current?' aria-current="step"':'')+'>'+label+'</a>').join('')+'</nav>';
 function writeBook(message,close=false) {
   let persisted=true;
-  try {localStorage.setItem(opsKey,JSON.stringify({version:3,book}));}catch{persisted=false;}
+  if(!sharedOps)try {localStorage.setItem(opsKey,JSON.stringify({version:3,book}));}catch{persisted=false;}
   if(close&&byId('detail').open)byId('detail').close();
   render(false);
   say(message+(persisted?'':' 本次只保留在当前页面。'));
@@ -157,6 +168,7 @@ Object.assign(pages,{home:dashboard,monitor:cameras,daily:reports,stock:inventor
 labels.library='知识库';labels.status='功能与接口';
 
 function cameraForm(){
+  if(!farmList().length)return '<p>请先在鸡群批次登记场区。</p>'+actions(anchor('production','打开鸡群批次'));
   return form('point-form',
     field('点位编号','id','','text','maxlength="24" pattern="[A-Za-z0-9][A-Za-z0-9_\\-]{0,23}"')+
     sel('场区','farm',farmOptions())+field('点位名称','name','','text','maxlength="40"')+
@@ -169,20 +181,20 @@ function connection(){
     '<ol><li>先登记品牌、型号、固件、场区和点位编号。录像机还要登记通道号。</li><li>同 Wi‑Fi 时检查设备和场内接入服务是否互通。访客网络、无线隔离和跨网段规则会影响连接。网线也可以，只要符合场区网络规则。</li><li>同一网内优先走设备支持的接口。仅能用厂商 App 的 4G 或云设备，先核厂家是否提供授权开发接口。</li><li>企业端用有权限的服务取流和告警。按点位验证认证、画面、回放以及断线恢复。公开测试站不取流。</li></ol>'+
     '<p><a href="https://www.onvif.org/conformant-products/" target="_blank" rel="noopener">查询 ONVIF 型号和固件</a></p>');
 }
-document.addEventListener('click',event=>{
+document.addEventListener('click',async event=>{
   const control=event.target.closest('[data-x]');
-  if(!control)return;
+  if(!control||!canUseOpsButton(control.dataset.x))return;
   const [action,id]=control.dataset.x.split(':');
   try {
     if(action==='new-point')modal('新增监控点',cameraForm());
     if(action==='import-points')modal('批量导入监控点',form('point-import',
-      '<p class="muted">每批最多 500 行。使用表头模板，只填测试点位，不填 IP、账号或密码。</p>'+
+      (sharedOps?'<p class="muted">每批最多 500 行。场区编号使用已登记的场区来源，不填 IP、账号或密码。</p>':'<p class="muted">每批最多 500 行。使用表头模板，只填测试点位，不填 IP、账号或密码。</p>')+
       '<label>选择 UTF‑8 CSV 文件<input id="point-file" type="file" accept=".csv,text/csv"></label>'+
       '<label>CSV 内容<textarea id="point-csv" name="csv" rows="7" maxlength="240000"></textarea></label>'+
-      actions(b('sample100','填入 100 行测试清单'),b('csv-template','下载模板'))+submit('导入点位')));
+      actions(sharedOps?'':b('sample100','填入 100 行测试清单'),b('csv-template','下载模板'))+submit('导入点位')));
     if(action==='sample100')byId('point-csv').value=specimen(100);
     if(action==='csv-template'){
-      const u=URL.createObjectURL(new Blob(['\ufeff'+specimen(1)],{type:'text/csv;charset=utf-8'}));
+      const u=URL.createObjectURL(new Blob(['\ufeff'+(sharedOps?headerCsv+'\n':specimen(1))],{type:'text/csv;charset=utf-8'}));
       const link=document.createElement('a');link.href=u;link.download='监控点导入模板.csv';link.click();setTimeout(()=>URL.revokeObjectURL(u),1000);
     }
     if(action==='prev-point'||action==='next-point'){pointPage+=action==='next-point'?1:-1;byId('point-list').innerHTML=cameraRows();}
@@ -228,16 +240,20 @@ document.addEventListener('click',event=>{
       modal(id+' · 批次追溯',fields([['来源场区',farmLabel(lot.farm)],['来源日期',ops.sampleDay],['入库',lot.quantity+' 枚'],['可用',ops.stockLeft(book,id)+' 枚']])+
       book.shipments.filter(x=>x.lot===id).map(x=>row(escapeText(x.id+' · '+truckLabel(x.driver)),escapeText(x.quantity+' 枚 · '+x.status+(x.proof?' · '+x.proof:'')))).join(''));
     }
-    if(action==='doc-new')modal('登记测试资料',form('doc-form',
+    if(action==='doc-new')modal(sharedOps?'登记资料':'登记测试资料',form('doc-form',
       field('资料标题','title','','text','maxlength="70"')+field('分类','category','养殖管理','text','maxlength="30"')+
-      field('来源','source','测试培训资料','text','maxlength="80"')+
+      field('来源','source',sharedOps?'':'测试培训资料','text','maxlength="80"')+
       '<label>资料正文<textarea name="body" rows="5" maxlength="1500" required></textarea></label>'+submit('提交审核')));
     if(action==='doc-review'||action==='doc'){
       const d=book.docs.find(x=>x.id===id);
       modal(escapeText(d.title),fields([['版本','v'+d.version],['来源',escapeText(d.source)],['状态',d.status]])+
         '<p class="doc-body">'+escapeText(d.body)+'</p>'+(action==='doc-review'?actions(b('doc-approve:'+id,'审核发布',true)):''));
     }
-    if(action==='doc-approve'){ops.approveDoc(book,id);writeBook('该版资料已发布，可搜索。',true);}
+    if(action==='doc-approve'){
+      if(sharedOps)await sharedOps.send({space:'aux',verb:'action',kind:'documents',id});
+      else ops.approveDoc(book,id);
+      writeBook('该版资料已发布，可搜索。',true);
+    }
     if(action==='reset3')modal('重开测试','<p>清除本浏览器中登记的测试点位、订单进度和资料。</p>'+actions(b('reset-confirm3','确认重开',true)));
     if(action==='reset-confirm3'){book=ops.fresh();qPoint='';pointPage=0;qDoc='';writeBook('已重开测试。',true);location.hash='home';}
   }catch(error){say(error.message);}
@@ -253,13 +269,25 @@ document.addEventListener('input',event=>{
   if(event.target.id==='point-filter'){qPoint=event.target.value;pointPage=0;byId('point-list').innerHTML=cameraRows();}
   if(event.target.id==='doc-filter'){qDoc=event.target.value;byId('doc-list').innerHTML=docRows();}
 });
-document.addEventListener('submit',event=>{
+document.addEventListener('submit',async event=>{
   const id=event.target.getAttribute('id');
   const accepted=['point-form','point-import','report-form','stock-form','shipment-form','sign-form','receipt-form','settle-form','doc-form'];
   if(!accepted.includes(id))return;
   event.preventDefault();
   const f=Object.fromEntries(new FormData(event.target));
   try{
+    if(sharedOps){
+      if(id==='doc-form'){
+        await sharedOps.send({space:'aux',verb:'create',kind:'documents',data:f});
+        writeBook('资料已提交审核。',true);
+      }else if(id==='point-form'||id==='point-import'){
+        const rows=id==='point-form'?[f]:ops.parsePointCsv(f.csv);
+        await sharedOps.send({space:'aux',verb:'create',kind:'points',data:{rows}});
+        pointPage=0;qPoint='';
+        writeBook('已登记 '+rows.length+' 个点位。',true);
+      }
+      return;
+    }
     if(id==='point-form'){ops.addPoints(book,[f]);writeBook('点位已登记，接口待核。',true);}
     if(id==='point-import'){const x=ops.addPoints(book,ops.parsePointCsv(f.csv));pointPage=0;qPoint='';writeBook('已导入 '+x.created+' 个点位。',true);}
     if(id==='report-form'){ops.submitReport(book,{farm:f.farm,day:ops.sampleDay,eggs:Number(f.eggs),feed:Number(f.feed),loss:Number(f.loss)});writeBook('日报已提交，等待场长审核。',true);}
@@ -271,4 +299,4 @@ document.addEventListener('submit',event=>{
     if(id==='doc-form'){ops.addDoc(book,f);writeBook('资料已提交审核。',true);}
   }catch(error){say(error.message);}
 });
-render();
+if(!sharedOps)render();

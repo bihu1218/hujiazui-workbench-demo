@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>胡家嘴自有商城</title><link rel="stylesheet" href="/shop.css"><script src="/shop-ui.js" defer></script></head>
+<body><header class="banner"><div class="wrap"><nav><a href="/shop" class="brand">胡家嘴</a><a href="#checkout" class="tag">选完去下单 →</a></nav><h1>胡家嘴自有商城</h1><p>选好产品和规格，让我们确认库存、配送和付款安排。</p></div></header>
+<main class="wrap">
+<section class="shop-section" aria-labelledby="catalog-title"><h2 id="catalog-title">选购商品</h2><div class="catalog" id="catalog"></div></section>
+<section class="shop-section panel" id="checkout" aria-labelledby="checkout-title">
+<h2 id="checkout-title">提交订货</h2>
+<p id="cart" aria-live="polite">请先选商品。</p>
+<form id="checkout-form">
+<div class="grid">
+<label>配送方式<select name="mode" required><option value="local">同城配送</option><option value="express">快递</option></select></label>
+<label>收货联系人<input name="name" required maxlength="48" autocomplete="shipping name"></label>
+<label>联系电话<input name="phone" required maxlength="30" type="tel" autocomplete="shipping tel"></label>
+<label>收货地址<input name="address" required maxlength="160" autocomplete="shipping street-address"></label>
+<label>订单备注<input name="note" maxlength="140" placeholder="选填"></label>
+</div>
+<label class="consent"><input type="checkbox" name="consent" required><span>同意胡家嘴使用上述信息确认订单和安排配送。</span></label>
+<button type="submit" id="submit-order">提交订单</button>
+</form>
+<p id="order-receipt" class="notice" role="status" hidden></p>
+</section>
+<section class="shop-section panel"><h2>查询订货状态</h2><form id="status-form"><label>订单号<input name="orderNo" maxlength="24" required placeholder="HJZ-…"></label><button type="submit">查询订单</button></form><p id="lookup" class="notice" role="status" hidden></p></section>
+</main><footer><div class="wrap">湖北胡家嘴生态农业有限公司</div></footer></body></html>

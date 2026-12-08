@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>登录｜胡家嘴经营工作台</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/shared.css">
+<script src="/shared-login.js" defer></script>
+</head>
+<body class="login-page">
+<main class="login-card">
+  <div class="brand"><b>胡</b><span>胡家嘴<small>经营工作台</small></span></div>
+  <h1>登录</h1>
+  <form class="form" id="login-form" method="post">
+    <label>账号<input name="username" autocomplete="username" required></label>
+    <label>密码<input name="password" type="password" autocomplete="current-password" required></label>
+    <button class="btn primary" type="submit">登录</button>
+    <p class="shared-feedback" id="login-feedback" role="alert" hidden></p>
+  </form>
+</main>
+</body>
+</html>

@@ -34,7 +34,7 @@
       docs:[{id:'DOC-001',title:'交付签收指引',category:'订单交付',source:'测试资料',body:'按交货任务核对件数与批号。签收前核实实到数量，并登记签收人和凭据编号。',status:'已发布',version:1}]
     };
   }
-  function addPoints(s, rows) {
+  function addPoints(s, rows, farmList = farms) {
     if(!Array.isArray(rows)||!number(rows.length,1,500)) throw new Error('每批请导入 1 至 500 个点位。');
     const seen = new Set(s.points.map(x=>x.id));
     const mapped = rows.map((r,i)=>{
@@ -43,7 +43,9 @@
       if(seen.has(id)) throw new Error('点位编号 '+id+' 已存在。');
       seen.add(id);
       if(!modes.includes(r.mode)) throw new Error('第 '+(i+1)+' 行接入方式不在清单中。');
-      return {id, farm:farm(r.farm).id,name:requireText(r.name,40),model:requireText(r.model,60),mode:r.mode,status:'待核接口'};
+      const pointFarm=farmList.find(x=>x.id===r.farm);
+      if(!pointFarm)throw new Error('第 '+(i+1)+' 行场区不存在，请先在鸡群批次中登记。');
+      return {id, farm:pointFarm.id,name:requireText(r.name,40),model:requireText(r.model,60),mode:r.mode,status:'待核接口'};
     });
     s.points.push(...mapped);
     return {created:mapped.length,total:s.points.length};

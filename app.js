@@ -12,10 +12,26 @@ const labels = {
   settings:'账号与数据',status:'功能与接口'
 };
 const bottom = [['home','首页'],['monitor','监控'],['finance','财务'],['clients','客户'],['status','全部']];
+function isAdminUser(){
+  return !window.HJZShared||window.HJZShared.snapshot.user.role==='admin';
+}
+function canReadFeature(key){
+  return isAdminUser()||Boolean(window.HJZShared.snapshot.user.access?.[key]);
+}
+function canEditFeature(key){
+  return isAdminUser()||window.HJZShared.snapshot.user.access?.[key]==='write';
+}
+function canAccessRoute(route){
+  if(isAdminUser())return true;
+  if(route==='settings')return true;
+  if(route==='orders')return canReadFeature('orders')||canReadFeature('dispatch');
+  if(['home','status'].includes(route))return false;
+  return canReadFeature(route);
+}
 let current = 'home';
 let toastTimer;
 const pill = (text,type='ready') => '<span class="status '+type+'">'+text+'</span>';
-const anchor = (route,label,primary=false) => '<a class="btn'+(primary?' primary':'')+'" href="#'+route+'">'+label+'</a>';
+const anchor = (route,label,primary=false) => !canAccessRoute(route)?'':'<a class="btn'+(primary?' primary':'')+'" href="#'+route+'">'+label+'</a>';
 const heading = (title,subtitle='') => '<div class="title"><div><h1>'+title+'</h1>'+(subtitle?'<p>'+subtitle+'</p>':'')+'</div></div>';
 const panel = (title,body) => '<section class="panel"><h2>'+title+'</h2>'+body+'</section>';
 const fields = rows => '<dl class="fields">'+rows.map(([key,value])=>'<div><dt>'+key+'</dt><dd>'+value+'</dd></div>').join('')+'</dl>';
@@ -43,16 +59,43 @@ function modal(title,body){
   const dialog=byId('detail');
   if(!dialog.open)dialog.showModal();
 }
+const workspaceNav=[
+  ['',['home']],
+  ['养殖与仓储',['daily','production','stock','patrol','monitor']],
+  ['销售与财务',['growth','clients','orders','finance','contracts','trace']],
+  ['管理',['library','settings','status']]
+];
+const workspaceSymbols={home:'⌂',monitor:'◎',finance:'¥',clients:'♧',daily:'▤',stock:'▣',orders:'⇥',production:'◫',patrol:'◈',contracts:'☷',trace:'⌕',library:'▥',settings:'⚙',status:'≋',growth:'↗'};
+function workspaceIcon(route){
+  return '<span class="nav-icon icon-'+route+'" aria-hidden="true">'+workspaceSymbols[route]+'</span>';
+}
 function navLink(route,label){
+  if(window.HJZShared)return '<a class="nav-item" href="#'+route+'"'+(current===route?' aria-current="page"':'')+'>'+workspaceIcon(route)+'<span>'+label+'</span></a>';
   return '<a href="#'+route+'"'+(current===route?' aria-current="page"':'')+'>'+label+'</a>';
 }
 function render(scroll=true){
   const hash=location.hash.slice(1);
-  current=Object.hasOwn(pages,hash)?hash:'home';
+  const employee=!isAdminUser();
+  const visible=workspaceNav.flatMap(([,routes])=>routes).filter(route=>Object.hasOwn(pages,route)&&canAccessRoute(route));
+  current=Object.hasOwn(pages,hash)&&canAccessRoute(hash)?hash:employee?(visible[0]||'settings'):'home';
+  const shortNames={orders:'订单',finance:'财务',clients:'客户',monitor:'监控',daily:'日报',stock:'库存',production:'批次',growth:'询价'};
+  const employeeNav=visible.filter(route=>route!=='settings').slice(0,4).map(route=>[route,shortNames[route]||labels[route]]);
+  const primaryNav=employee?[...employeeNav,['settings',visible.length>5?'全部':'账号']]:bottom;
+  byId('mobile').classList.toggle('orderer-nav',employee);
+  if(employee)byId('mobile').style.gridTemplateColumns='repeat('+primaryNav.length+', minmax(0,1fr))';
+  const importLink=document.querySelector('.session-actions a[href="/imports"]');
+  if(importLink)importLink.hidden=employee;
   document.title=labels[current]+'｜胡家嘴经营工作台';
   byId('main').innerHTML=pages[current]();
-  byId('side').innerHTML='<p class="nav-label">业务菜单</p><nav aria-label="业务菜单">'+Object.entries(labels).map(([route,label])=>navLink(route,label)).join('')+'</nav>';
-  byId('mobile').innerHTML=bottom.map(([route,label])=>navLink(route,label)).join('');
+  const desktopNav=window.HJZShared
+    ?workspaceNav.map(([group,routes])=>{
+      const allowed=routes.filter(route=>visible.includes(route));
+      return allowed.length?'<div class="nav-section">'+(group?'<p class="nav-label">'+group+'</p>':'')+
+        allowed.map(route=>navLink(route,labels[route])).join('')+'</div>':'';
+    }).join('')
+    :'<p class="nav-label">业务菜单</p>'+Object.entries(labels).map(([route,label])=>navLink(route,label)).join('');
+  byId('side').innerHTML='<nav aria-label="业务菜单">'+desktopNav+'</nav>';
+  byId('mobile').innerHTML=primaryNav.map(([route,label])=>navLink(route,label)).join('');
   if(scroll)window.scrollTo(0,0);
 }
 window.addEventListener('hashchange',()=>{if(byId('detail').open)byId('detail').close();render();});

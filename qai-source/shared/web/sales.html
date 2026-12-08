@@ -1,0 +1,10 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>胡家嘴｜商城订单</title><link rel="stylesheet" href="/shop.css"><script src="/sales-ui.js" defer></script></head>
+<body><header class="banner"><div class="wrap"><nav><a href="/workbench" class="brand">返回经营工作台</a><a href="/shop" class="tag">打开顾客商城 ↗</a></nav>
+<h1>商城订单</h1><p>确认自有订单，安排配货，并核对实际收退款。</p></div></header>
+<main class="wrap"><p id="status" class="notice" role="status" hidden></p>
+<section class="shop-section panel"><h2>订单与到账</h2><p class="muted">展示最近 100 笔。鲜蛋和土鸡确认时占用 QAI 批次库存，出库和签收在「订单交付」办理。</p>
+<div class="actions"><button id="refresh" class="secondary" type="button">刷新订单</button><button id="export" class="secondary" type="button" disabled>导出商城对账 CSV</button><a class="button secondary" href="/workbench#orders">打开订单交付</a></div>
+<form id="find-order" class="inline-form"><label>按完整订单号查找<input name="orderNo" required maxlength="24" placeholder="HJZ-…"></label><button type="submit" class="secondary">查找订单</button></form><div id="orders"></div></section>
+<section class="shop-section panel"><h2>商品和售价</h2><p class="muted">修改影响新订单。在售商品由店员确认实际库存和配送费。</p><div id="offers"></div></section><section class="shop-section panel"><h2>风干鸡和甲鱼库存</h2><p class="muted">填写扣除已配货订单后，现场实际可用的袋数或份数。确认订单时自动扣减，未出库取消会释放。</p><div id="stock"></div></section>
+</main><footer><div class="wrap">胡家嘴自有商城 · 管理员工作台</div></footer></body></html>

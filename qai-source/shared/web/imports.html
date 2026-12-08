@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Excel 导入｜胡家嘴经营工作台</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/shared.css">
+<script src="/shared-imports.js" defer></script>
+</head>
+<body>
+<header class="top"><div class="top-inner"><a class="brand" href="/workbench"><b>胡</b><span>胡家嘴<small>经营工作台</small></span></a><nav class="session-actions" aria-label="工作台"><a href="/workbench">返回工作台</a></nav></div></header>
+<main class="imports-page">
+  <h1>Excel 导入</h1>
+  <p class="muted">先导入客户，再导入订单。使用系统里的客户编号关联订单。</p>
+  <section class="panel" aria-labelledby="new-import">
+    <h2 id="new-import">选择导入文件</h2>
+    <form class="form" id="import-form">
+      <div class="import-grid">
+        <label>导入内容<select name="kind"><option value="customers">客户</option><option value="orders">订单</option></select></label>
+        <label>来源名称<input name="source" placeholder="例如 SALE-LEDGER" maxlength="48" required></label>
+        <label>批次编号<input name="batch" placeholder="例如 202612-01" maxlength="72" required></label>
+        <label>工作表名称<input name="sheet" placeholder="多张表时填写工作表名"></label>
+      </div>
+      <label>Excel 或 CSV 文件<input type="file" name="file" accept=".xlsx,.csv" required></label>
+      <p class="muted" id="template-guide"></p>
+      <div class="import-buttons">
+        <button class="btn primary" type="submit" id="preview-button">检查文件</button>
+        <button class="btn" type="button" id="download-template" disabled>下载字段模板</button>
+      </div>
+    </form>
+    <p class="shared-feedback" id="import-feedback" role="status" aria-live="polite" hidden></p>
+    <div id="import-preview" hidden>
+      <p id="preview-summary"></p><ul id="preview-rows"></ul>
+      <button class="btn primary" id="commit-import" type="button">确认导入</button>
+    </div>
+    <p id="import-done" hidden></p>
+  </section>
+  <section class="panel" aria-labelledby="import-history-title">
+    <h2 id="import-history-title">导入记录</h2>
+    <ul class="import-history" id="import-history"></ul>
+  </section>
+</main>
+</body>
+</html>
