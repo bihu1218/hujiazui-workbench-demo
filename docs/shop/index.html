@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#091b1b">
   <meta name="description" content="湖北荆门胡家嘴土鸡蛋采购。餐饮、团餐、食堂和零售渠道可提交采购需求。">
   <link rel="canonical" href="https://bihu1218.github.io/hujiazui-workbench-demo/">
-  <title>胡家嘴生态农业｜土鸡蛋采购</title>
+  <title>胡家嘴自营商城｜土鸡蛋采购</title>
   <style>
     :root {
       color-scheme: dark;
@@ -75,6 +75,14 @@
     .footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
       column-gap: 20px; row-gap: 3px; padding-block: 28px; font-size: 13px; color: var(--muted); }
     .footer a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 4px; }
+    .products { padding-block: clamp(44px,8vw,90px); }
+    .product-grid { display: grid; grid-template-columns: minmax(0,1.3fr) minmax(0,1fr); gap: clamp(14px,4vw,34px); margin-top: 24px; }
+    .product { margin: 0; padding: clamp(20px,4vw,36px); background: var(--glass); border: 1px solid var(--rule); }
+    .product img { display: block; width: 100%; aspect-ratio: 16/10; object-fit: cover; }
+    .product h3 { margin: 13px 0 8px; font-size: clamp(23px,4vw,32px); }
+    .product p { margin: 0 0 16px; color: var(--muted); }
+    .product .product-note { margin: 7px 0 0; font-size: 12px; }
+    @media (max-width: 620px) { .product-grid { grid-template-columns: 1fr; } }
     @media (max-width: 620px) {
       .container { width: calc(100% - 36px); }
       .topbar { min-height: 60px; }
@@ -106,7 +114,7 @@
   <header class="topline">
     <div class="container topbar">
       <a class="brand" href="#" aria-label="胡家嘴首页"><span class="brand-mark" aria-hidden="true">胡</span>胡家嘴</a>
-      <nav class="nav" aria-label="站点导航"><a href="#about">关于胡家嘴</a><a href="#purchase">采购合作</a></nav>
+      <nav class="nav" aria-label="站点导航"><a href="#products">商品</a><a href="#about">关于我们</a></nav>
     </div>
   </header>
   <main>
@@ -117,21 +125,37 @@
       <p class="hero-note">产品示意图</p>
       <div class="container">
         <div class="hero-copy">
-          <p class="origin">湖北荆门 · 生态农业</p>
+          <p class="origin">湖北荆门 · 胡家嘴自营商城</p>
           <h1 id="title"><span>胡家嘴</span><span>土鸡蛋</span></h1>
           <p>面向餐饮、食堂、团餐及零售渠道供货。把你的采购量、配送地和交货时间告诉我们。</p>
-          <a class="action" href="https://hujiazui-purchase.eu1.netbird.services/buy">提交采购询价 <span aria-hidden="true">↗</span></a>
+          <a class="action" href="#products">查看商品 <span aria-hidden="true">↓</span></a>
         </div>
       </div>
     </section>
     <div class="index"><div class="container index-inner">
       <span>餐饮与食堂</span><span>团餐配送</span><span>零售采购</span>
     </div></div>
+    <section class="container products" id="products" aria-labelledby="products-title">
+      <h2 class="section-title" id="products-title">商品</h2>
+      <div class="product-grid">
+        <article class="product">
+          <img src="../assets/eggs-hero.jpg" width="1480" height="833" alt="土鸡蛋产品示意" loading="lazy">
+          <p class="product-note">产品示意图</p>
+          <h3>鲜土鸡蛋</h3>
+          <p>餐饮、食堂、团餐及零售采购。配送与报价按数量和地点确认。</p>
+          <a class="action" href="https://hujiazui-purchase.eu1.netbird.services/buy?product=eggs#inquiry">询价鲜土鸡蛋 <span aria-hidden="true">↗</span></a>
+        </article>
+        <article class="product">
+          <h3>土鸡</h3>
+          <p>规格、供货数量和交货时间由胡家嘴确认。</p>
+          <a class="action" href="https://hujiazui-purchase.eu1.netbird.services/buy?product=chicken#inquiry">询价土鸡 <span aria-hidden="true">↗</span></a>
+        </article>
+      </div>
+    </section>
     <section class="container about" id="about" aria-labelledby="about-title">
       <h2 class="section-title" id="about-title">关于胡家嘴</h2>
       <div class="about-copy">
         <p><strong>湖北胡家嘴生态农业有限公司</strong>位于湖北荆门，开展土鸡养殖和鸡蛋供应，与养殖合作方及村集体开展养殖合作。</p>
-        <p>我们用工作台记录鸡群批次、养殖日报、巡查、配送和签收，方便按批次查交货情况。</p>
       </div>
     </section>
     <section class="container supply" id="purchase" aria-labelledby="purchase-title">
@@ -146,7 +170,6 @@
   </main>
   <footer class="container footer">
     <span>湖北胡家嘴生态农业有限公司</span>
-    <a href="http://100.73.63.234:8784/workbench" rel="noreferrer">员工登录（需连 NetBird）</a>
   </footer>
 </body>
 </html>
