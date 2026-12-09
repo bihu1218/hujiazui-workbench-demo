@@ -80,6 +80,7 @@
     .product { margin: 0; padding: clamp(20px,4vw,36px); background: var(--glass); border: 1px solid var(--rule); }
     .product img { display: block; width: 100%; aspect-ratio: 16/10; object-fit: cover; }
     .product h3 { margin: 13px 0 8px; font-size: clamp(23px,4vw,32px); }
+    .product-actions { display: flex; flex-wrap: wrap; gap: 10px; }
     .product p { margin: 0 0 16px; color: var(--muted); }
     .product .product-note { margin: 7px 0 0; font-size: 12px; }
     @media (max-width: 620px) { .product-grid { grid-template-columns: 1fr; } }
@@ -142,8 +143,11 @@
           <img src="../assets/eggs-hero.jpg" width="1480" height="833" alt="土鸡蛋产品示意" loading="lazy">
           <p class="product-note">产品示意图</p>
           <h3>鲜土鸡蛋</h3>
-          <p>餐饮、食堂、团餐及零售采购。配送与报价按数量和地点确认。</p>
-          <a class="action" href="https://hujiazui-purchase.eu1.netbird.services/buy?product=eggs#inquiry">询价鲜土鸡蛋 <span aria-hidden="true">↗</span></a>
+          <p>有 5 斤装、10 斤装。请选择规格，胡家嘴会联系你确认货量、配送和价格。</p>
+          <div class="product-actions" aria-label="选择鲜土鸡蛋规格">
+            <a class="action" href="https://hujiazui-purchase.eu1.netbird.services/buy?product=eggs&amp;pack=5#inquiry">订货需求 · 5 斤装 <span aria-hidden="true">↗</span></a>
+            <a class="action" href="https://hujiazui-purchase.eu1.netbird.services/buy?product=eggs&amp;pack=10#inquiry">订货需求 · 10 斤装 <span aria-hidden="true">↗</span></a>
+          </div>
         </article>
         <article class="product">
           <h3>土鸡</h3>
