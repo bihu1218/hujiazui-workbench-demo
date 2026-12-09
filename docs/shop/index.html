@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f6f6ef">
+  <meta name="description" content="胡家嘴土鸡蛋采购。餐饮、团餐、食堂和零售采购可提交数量、配送地点和交货需求。">
+  <title>胡家嘴｜土鸡蛋采购</title>
+  <style>
+    :root { color-scheme: light; --ink: #17362c; --accent: #135c46; --border: #dce6d9; --muted: #496256; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f6f6ef; color: var(--ink); font: 16px/1.55 system-ui, sans-serif; }
+    .frame { width: min(100% - 36px, 670px); margin-inline: auto; }
+    header { padding-block: 24px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 750; }
+    .mark { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; color: white; background: var(--ink); }
+    .panel { background: #fff; border: 1px solid var(--border); border-radius: 18px; padding: clamp(24px, 6vw, 45px); }
+    h1 { margin: 0 0 12px; font-size: clamp(32px, 9vw, 54px); letter-spacing: -.04em; line-height: 1.15; }
+    h2 { font-size: 20px; margin: 0 0 8px; }
+    p { margin: 0 0 14px; }
+    .details { margin-top: 16px; }
+    .details p { margin-bottom: 0; color: var(--muted); }
+    a { color: var(--accent); text-underline-offset: .2em; }
+    .primary { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 10px 20px;
+      border-radius: 9px; background: var(--accent); color: #fff; font-weight: 700; text-decoration: none; }
+    a:focus-visible { outline: 3px solid #bc6c21; outline-offset: 3px; }
+    footer { display: flex; flex-wrap: wrap; gap: 10px 20px; justify-content: space-between; align-items: baseline;
+      color: var(--muted); font-size: 14px; padding-block: 20px 30px; }
+    footer a { display: inline-block; padding-block: 11px; }
+  </style>
+</head>
+<body>
+  <header class="frame"><div class="brand"><span class="mark" aria-hidden="true">胡</span>胡家嘴</div></header>
+  <main class="frame">
+    <section class="panel" aria-labelledby="purchase">
+      <h1 id="purchase">土鸡蛋采购</h1>
+      <p>餐饮、食堂、团餐和零售采购，可提交数量、配送地点和交货需求。</p>
+      <a class="primary" href="https://hujiazui-purchase.eu1.netbird.services/buy">提交采购询价</a>
+    </section>
+    <section class="panel details" aria-labelledby="next">
+      <h2 id="next">提交后怎么安排</h2>
+      <p>胡家嘴跟你确认规格、货量、报价和配送时间。双方确认后由销售登记订单和安排配送。</p>
+    </section>
+  </main>
+  <footer class="frame">
+    <span>湖北胡家嘴生态农业有限公司</span>
+    <a href="http://100.73.63.234:8784/workbench" rel="noreferrer">员工登录（需连 NetBird）</a>
+  </footer>
+</body>
+</html>
