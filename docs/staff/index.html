@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#12382e">
+<title>员工工作台｜胡家嘴</title>
+<link rel="stylesheet" href="../assets/store.css?v=20261210b">
+<style>
+.entry-shell{width:min(100% - 32px,420px);margin:clamp(30px,11vh,105px) auto 0}
+.entry-card{display:grid;gap:16px;background:#fff;border:1px solid #c8d9cc;border-radius:20px;padding:clamp(19px,5vw,29px)}
+.entry-card h1{font-size:clamp(28px,6vw,36px);letter-spacing:-.03em;margin:0}
+.entry-card .work-link{align-items:center}
+.entry-copy{width:100%;min-height:44px;background:#f3f7f0;color:#12382e;border:1px solid #c8d9cc;border-radius:11px;font:inherit;font-weight:700}
+.entry-back,.entry-help summary{padding:10px 0;font-weight:650;color:#286042}
+.entry-help{font-size:14px;line-height:1.55}
+.entry-help p{margin:.4rem 0 0}
+.entry-address{width:100%;max-width:100%;font:inherit;padding:10px;border:1px solid #b6cbb8;border-radius:8px}
+.entry-status{margin:0;font-size:14px;color:#286042}
+</style>
+</head>
+<body>
+<header class="site-header"><div class="shell header-inner">
+  <a href="../" class="brand"><span class="mark" aria-hidden="true">胡</span><span><strong>胡家嘴</strong><small>返回商城</small></span></a>
+</div></header>
+<main class="entry-shell">
+  <section class="entry-card" aria-labelledby="entry-title">
+    <h1 id="entry-title">员工工作台</h1>
+    <a id="workbench" class="work-link" href="http://100.73.63.234:8784/workbench">打开工作台 <span aria-hidden="true">↗</span></a>
+    <button id="copy-entry" class="entry-copy" type="button" hidden>复制工作台地址</button>
+    <p id="copy-result" class="entry-status" role="status" hidden></p>
+    <label id="address-wrap" hidden>工作台地址<input class="entry-address" id="staff-address" readonly value="http://100.73.63.234:8784/workbench"></label>
+    <details class="entry-help">
+      <summary>打不开？</summary>
+      <p>在微信里点不开时，复制地址到手机浏览器。外出时请先连接公司网络。</p>
+    </details>
+  </section>
+</main>
+<script>
+const button = document.querySelector('#copy-entry');
+const address = document.querySelector('#staff-address');
+const wrap = document.querySelector('#address-wrap');
+const result = document.querySelector('#copy-result');
+button.hidden = false;
+button.addEventListener('click', async () => {
+  result.hidden = false;
+  try {
+    await navigator.clipboard.writeText(address.value);
+    wrap.hidden = true;
+    result.textContent = '地址已复制。打开手机浏览器，在地址栏粘贴。';
+  } catch {
+    wrap.hidden = false;
+    address.focus();
+    address.select();
+    result.textContent = '长按地址复制，再到手机浏览器打开。';
+  }
+});
+</script>
+</body>
+</html>
