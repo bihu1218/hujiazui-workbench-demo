@@ -97,8 +97,8 @@ footer a {font-weight:750;color:#285a43}
 
 /* Frame the merchandise inside the old listing art. */
 @supports (width: 1cqw) {
-  .egg-image, .pack-image {container-type:size;position:relative}
-  .pack-image {width:100%}
+  .egg-image, .pack-image {container-type:size}
+  .pack-image {width:100%;position:relative}
   .egg-image img, .pack-image img {
     position:absolute;left:50%;top:50%;height:auto;max-width:none;
     width:max(var(--crop-w,185cqw),var(--crop-h,218cqh));
