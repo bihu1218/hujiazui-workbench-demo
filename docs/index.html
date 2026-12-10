@@ -1,179 +1,79 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#091b1b">
-  <meta name="description" content="湖北荆门胡家嘴土鸡蛋采购。餐饮、团餐、食堂和零售渠道可提交采购需求。">
-  <link rel="canonical" href="https://bihu1218.github.io/hujiazui-workbench-demo/">
-  <title>胡家嘴自营商城｜土鸡蛋采购</title>
-  <style>
-    :root {
-      color-scheme: dark;
-      --night: #091b1b;
-      --glass: #112a27;
-      --ivory: #f6f3e9;
-      --muted: #afc1b7;
-      --mint: #b6f1cc;
-      --amber: #f0b67c;
-      --rule: #ffffff24;
-    }
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body { margin: 0; background: var(--night); color: var(--ivory); font: 16px/1.62 system-ui, "PingFang SC", "Microsoft Yahei", sans-serif; }
-    a { color: inherit; text-decoration: none; }
-    a:focus-visible { outline: 2px solid var(--amber); outline-offset: 4px; }
-    .container { width: min(calc(100% - 76px), 1176px); margin-inline: auto; }
-    .topline { border-bottom: 1px solid var(--rule); }
-    .topbar { min-height: 72px; display: flex; justify-content: space-between; align-items: center; gap: 20px; }
-    .brand { display: inline-flex; align-items: center; gap: 11px; font-size: 21px; line-height: 1; font-weight: 760; letter-spacing: .03em; }
-    .brand-mark { display: grid; place-items: center; width: 37px; height: 37px; color: var(--mint); border: 1px solid #b6f1cc70; border-radius: 50%; }
-    .nav { display: flex; gap: clamp(16px, 3vw, 42px); align-items: center; color: var(--muted); font-size: 14px; }
-    .nav a { padding-block: 10px; }
-    .nav a:hover, .footer a:hover { color: var(--mint); }
-    .hero { position: relative; isolation: isolate; min-height: min(650px, 76svh); display: grid; align-items: center; overflow: hidden; }
-    .hero-visual { position: absolute; z-index: -2; inset: 0; margin: 0; }
-    .hero-visual img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 60% 57%; }
-    .hero-note { position: absolute; right: 30px; bottom: 16px; margin: 0; font-size: 11px; color: #d2e2d9; }
-    @media (prefers-reduced-motion: no-preference) {
-      .hero-visual img { animation: hero-enter .65s ease-out both; }
-      @keyframes hero-enter { from { opacity: .7; transform: scale(1.025); } to { opacity: 1; transform: scale(1); } }
-    }
-    .hero::after { position: absolute; content: ""; z-index: -1; inset: 0; pointer-events: none;
-      background: linear-gradient(90deg, #091b1be0 0%, #091b1b71 41%, transparent 73%),
-                  linear-gradient(0deg, #091b1b 0%, #091b1b00 24%); }
-    .hero-copy { padding-block: 68px 114px; max-width: 530px; }
-    .origin { color: var(--mint); display: flex; gap: 9px; align-items: center; margin: 0 0 22px; font-size: 14px; letter-spacing: .13em; }
-    .origin::before { content: ""; background: var(--mint); width: 6px; height: 6px; border-radius: 50%; box-shadow: 0 0 12px #b6f1cc80; }
-    h1, h2, h3, p { margin-top: 0; }
-    h1 { margin-bottom: 24px; font-size: clamp(60px, 8vw, 110px); line-height: .99; font-weight: 790; letter-spacing: -.065em; }
-    h1 span { display: block; color: var(--ivory); }
-    h1 span:last-child { color: var(--mint); }
-    .hero-copy > p:not(.origin) { color: #d6e1da; margin: 0 0 30px; font-size: 17px; line-height: 1.65; }
-    .action { display: inline-flex; align-items: center; gap: 22px; justify-content: space-between; min-height: 50px;
-      padding: 9px 17px; background: var(--mint); color: #102722; font-weight: 740; border-radius: 5px;
-      transition: background-color .18s ease, transform .18s ease; }
-    .action:hover { background: #d5ffe3; transform: translateY(-2px); }
-    .action span { font-size: 20px; line-height: 1; }
-    .index { border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
-    .index-inner { display: grid; grid-template-columns: repeat(3, 1fr); }
-    .index-inner span { padding: 15px 16px; color: var(--muted); border-left: 1px solid var(--rule); text-align: center; font-size: 14px; }
-    .index-inner span:last-child { border-right: 1px solid var(--rule); }
-    .about { display: grid; grid-template-columns: minmax(180px,.75fr) minmax(0,1.25fr); gap: clamp(20px,7vw,105px); padding-block: clamp(48px,9vw,100px); }
-    .section-title { margin: 0; font-size: clamp(30px,5vw,50px); line-height: 1.12; letter-spacing: -.045em; }
-    .about-copy { margin: 0; max-width: 530px; color: var(--muted); }
-    .about-copy p { margin-bottom: 12px; }
-    .about-copy p:last-child { margin-bottom: 0; }
-    .about-copy strong { color: var(--ivory); font-weight: 690; }
-    .supply { padding: clamp(23px,5vw,48px); border: 1px solid var(--rule); border-top-color: #b6f1cc79;
-      background: radial-gradient(ellipse at top right,#1b453b 0,transparent 65%), var(--glass); }
-    .supply .section-title { margin-bottom: 24px; }
-    .process { list-style: none; padding: 0; margin: 0 0 28px; display: grid; grid-template-columns: repeat(3,1fr); }
-    .process li { border-top: 1px solid var(--rule); padding: 16px 24px 10px 0; }
-    .process h3 { font-size: 17px; margin-bottom: 5px; }
-    .process p { font-size: 14px; color: var(--muted); margin-bottom: 0; }
-    .footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      column-gap: 20px; row-gap: 3px; padding-block: 28px; font-size: 13px; color: var(--muted); }
-    .footer a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 4px; }
-    .products { padding-block: clamp(44px,8vw,90px); }
-    .product-grid { display: grid; grid-template-columns: minmax(0,1.3fr) minmax(0,1fr); gap: clamp(14px,4vw,34px); margin-top: 24px; }
-    .product { margin: 0; padding: clamp(20px,4vw,36px); background: var(--glass); border: 1px solid var(--rule); }
-    .product img { display: block; width: 100%; aspect-ratio: 16/10; object-fit: cover; }
-    .product h3 { margin: 13px 0 8px; font-size: clamp(23px,4vw,32px); }
-    .product-actions { display: flex; flex-wrap: wrap; gap: 10px; }
-    .product p { margin: 0 0 16px; color: var(--muted); }
-    .product .product-note { margin: 7px 0 0; font-size: 12px; }
-    @media (max-width: 620px) { .product-grid { grid-template-columns: 1fr; } }
-    @media (max-width: 620px) {
-      .container { width: calc(100% - 36px); }
-      .topbar { min-height: 60px; }
-      .brand { font-size: 18px; gap: 8px; }
-      .brand-mark { width: 31px; height: 31px; }
-      .nav { gap: 16px; font-size: 13px; white-space: nowrap; }
-      .hero { min-height: 540px; align-items: start; }
-      .hero-copy { padding-block: 42px 198px; }
-      .origin { margin-bottom: 15px; }
-      h1 { font-size: clamp(54px, 14vw, 83px); margin-bottom: 15px; }
-      .hero-copy > p:not(.origin) { font-size: 15px; margin-bottom: 20px; }
-      .hero-visual img { object-position: 72% 80%; }
-      .hero::after { background: linear-gradient(180deg,#091b1b26 0%,#091b1b65 48%,#091b1b00 67%,#091b1b 100%),
-                   linear-gradient(90deg,#091b1be3 0%,#091b1b82 53%,#091b1b00 100%); }
-      .hero-note { right: 18px; bottom: 12px; }
-      .about { grid-template-columns: 1fr; gap: 12px; }
-      .index-inner span { padding-inline: 1px; font-size: 13px; }
-      .process { grid-template-columns: 1fr; }
-      .process li { padding: 12px 0; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; }
-      .action { transition: none; }
-      .action:hover { transform: none; }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#12382e">
+<meta name="description" content="湖北荆门胡家嘴商城。查看粉壳绿壳混装土鸡蛋、散养土鸡、风干土鸡和鲜活甲鱼，按规格咨询订货。">
+<link rel="canonical" href="https://bihu1218.github.io/hujiazui-workbench-demo/">
+<title>胡家嘴商城｜荆门土鸡蛋与农产品</title>
+<link rel="stylesheet" href="assets/store.css">
 </head>
 <body>
-  <header class="topline">
-    <div class="container topbar">
-      <a class="brand" href="#" aria-label="胡家嘴首页"><span class="brand-mark" aria-hidden="true">胡</span>胡家嘴</a>
-      <nav class="nav" aria-label="站点导航"><a href="#products">商品</a><a href="#about">关于我们</a></nav>
+<header class="site-header">
+  <div class="shell header-inner">
+    <a href="#top" class="brand" aria-label="胡家嘴商城首页"><span class="mark" aria-hidden="true">胡</span><span><strong>胡家嘴</strong><small>湖北荆门 · 自营商城</small></span></a>
+    <div class="header-actions">
+      <a class="nav-catalog" href="#catalog">商品</a>
+      <a class="staff-nav" href="#staff">员工入口 <span aria-hidden="true">↗</span></a>
     </div>
-  </header>
-  <main>
-    <section class="hero" aria-labelledby="title">
-      <figure class="hero-visual">
-        <img src="assets/eggs-hero.jpg" width="1480" height="833" alt="" fetchpriority="high">
-      </figure>
-      <p class="hero-note">产品示意图</p>
-      <div class="container">
-        <div class="hero-copy">
-          <p class="origin">湖北荆门 · 胡家嘴自营商城</p>
-          <h1 id="title"><span>胡家嘴</span><span>土鸡蛋</span></h1>
-          <p>面向餐饮、食堂、团餐及零售渠道供货。把你的采购量、配送地和交货时间告诉我们。</p>
-          <a class="action" href="#products">查看商品 <span aria-hidden="true">↓</span></a>
+  </div>
+</header>
+<main class="shell" id="top">
+  <div class="store-heading"><h1>胡家嘴商城</h1><a href="#showcase" class="quick-video"><span aria-hidden="true">▶</span> 商品视频</a></div>
+  <section id="catalog" aria-label="商品目录">
+    <article class="featured" aria-labelledby="egg-title">
+      <div class="featured-visual">
+        <div class="egg-image"><img src="assets/eggs-gift.webp" width="800" height="800" alt="旧店商品图中的粉壳、绿壳鲜蛋" fetchpriority="high"></div>
+        <span class="image-note">粉壳 · 绿壳</span>
+      </div>
+      <div class="featured-body">
+        <p class="product-line">荆门产地</p>
+        <h2 id="egg-title">鲜土鸡蛋</h2>
+        <p class="product-copy">粉壳、绿壳混装，5 斤和 10 斤两种规格。</p>
+        <div class="choices">
+          <a class="choice" href="https://hujiazui-purchase.eu1.netbird.services/buy?product=eggs&amp;pack=5#inquiry"><span><strong>5 斤装</strong><small>咨询订货</small></span><span class="featured-price">¥45<span aria-hidden="true">↗</span></span></a>
+          <a class="choice" href="https://hujiazui-purchase.eu1.netbird.services/buy?product=eggs&amp;pack=10#inquiry"><span><strong>10 斤装</strong><small>咨询订货</small></span><span class="featured-price">¥90<span aria-hidden="true">↗</span></span></a>
         </div>
       </div>
-    </section>
-    <div class="index"><div class="container index-inner">
-      <span>餐饮与食堂</span><span>团餐配送</span><span>零售采购</span>
-    </div></div>
-    <section class="container products" id="products" aria-labelledby="products-title">
-      <h2 class="section-title" id="products-title">商品</h2>
-      <div class="product-grid">
+    </article>
+    <p class="price-note">页面金额为同商严选旧店标价参考。当前售价、供货和配送范围以胡家嘴确认为准。</p>
+    <section class="collection" aria-labelledby="more-title">
+      <div class="section-heading"><h2 id="more-title">更多农产品</h2></div>
+      <div class="products">
         <article class="product">
-          <img src="assets/eggs-hero.jpg" width="1480" height="833" alt="土鸡蛋产品示意" loading="lazy">
-          <p class="product-note">产品示意图</p>
-          <h3>鲜土鸡蛋</h3>
-          <p>有 5 斤装、10 斤装。请选择规格，胡家嘴会联系你确认货量、配送和价格。</p>
-          <div class="product-actions" aria-label="选择鲜土鸡蛋规格">
-            <a class="action" href="https://hujiazui-purchase.eu1.netbird.services/buy?product=eggs&amp;pack=5#inquiry">订货需求 · 5 斤装 <span aria-hidden="true">↗</span></a>
-            <a class="action" href="https://hujiazui-purchase.eu1.netbird.services/buy?product=eggs&amp;pack=10#inquiry">订货需求 · 10 斤装 <span aria-hidden="true">↗</span></a>
-          </div>
+          <div class="pack-image pack-eggs"><img src="assets/eggs-gift.webp" width="800" height="800" alt="旧店 60 枚土鸡蛋礼盒商品图" loading="lazy"></div>
+          <div class="card-body"><h3>土鸡蛋礼盒</h3><p>60 枚，粉壳绿壳混装</p><div class="card-actions"><span class="price">¥50<small> / 盒</small></span><a href="https://hujiazui-purchase.eu1.netbird.services/buy?product=gift#inquiry" aria-label="咨询土鸡蛋礼盒">咨询 <span aria-hidden="true">↗</span></a></div></div>
         </article>
         <article class="product">
-          <h3>土鸡</h3>
-          <p>规格、供货数量和交货时间由胡家嘴确认。</p>
-          <a class="action" href="https://hujiazui-purchase.eu1.netbird.services/buy?product=chicken#inquiry">询价土鸡 <span aria-hidden="true">↗</span></a>
+          <div class="pack-image pack-chicken"><img src="assets/chicken.webp" width="800" height="800" alt="旧店散养土鸡商品图" loading="lazy"></div>
+          <div class="card-body"><h3>散养土鸡</h3><p>清理内脏，同城配送</p><div class="card-actions"><span class="price">¥65<small> / 只</small></span><a href="https://hujiazui-purchase.eu1.netbird.services/buy?product=chicken#inquiry" aria-label="咨询散养土鸡">咨询 <span aria-hidden="true">↗</span></a></div></div>
+        </article>
+        <article class="product">
+          <div class="pack-image pack-dried"><img src="assets/dried.webp" width="800" height="800" alt="旧店风干土鸡包装图" loading="lazy"></div>
+          <div class="card-body"><h3>风干土鸡</h3><p>袋装，可咨询快递</p><div class="card-actions"><span class="price">¥65<small> / 袋</small></span><a href="https://hujiazui-purchase.eu1.netbird.services/buy?product=dried#inquiry" aria-label="咨询风干土鸡">咨询 <span aria-hidden="true">↗</span></a></div></div>
+        </article>
+        <article class="product">
+          <div class="pack-image pack-turtle"><img src="assets/turtle.webp" width="800" height="800" alt="旧店鲜活甲鱼商品图" loading="lazy"></div>
+          <div class="card-body"><h3>鲜活甲鱼</h3><p>规格和配送请先确认</p><div class="card-actions"><span class="price">¥140</span><a href="https://hujiazui-purchase.eu1.netbird.services/buy?product=turtle#inquiry" aria-label="咨询鲜活甲鱼">咨询 <span aria-hidden="true">↗</span></a></div></div>
         </article>
       </div>
     </section>
-    <section class="container about" id="about" aria-labelledby="about-title">
-      <h2 class="section-title" id="about-title">关于胡家嘴</h2>
-      <div class="about-copy">
-        <p><strong>湖北胡家嘴生态农业有限公司</strong>位于湖北荆门，开展土鸡养殖和鸡蛋供应，与养殖合作方及村集体开展养殖合作。</p>
-      </div>
-    </section>
-    <section class="container supply" id="purchase" aria-labelledby="purchase-title">
-      <h2 class="section-title" id="purchase-title">采购合作</h2>
-      <ol class="process">
-        <li><h3>提交需求</h3><p>留下采购数量、配送地点和联系方式。</p></li>
-        <li><h3>确认报价</h3><p>胡家嘴跟你核对货量、规格和到货时间。</p></li>
-        <li><h3>安排配送</h3><p>双方确认后，销售登记订单并安排交付。</p></li>
-      </ol>
-      <a class="action" href="https://hujiazui-purchase.eu1.netbird.services/buy">提交采购询价 <span aria-hidden="true">↗</span></a>
-    </section>
-  </main>
-  <footer class="container footer">
-    <span>湖北胡家嘴生态农业有限公司</span>
-  </footer>
+  </section>
+  <section id="showcase" class="showcase" aria-labelledby="showcase-title">
+    <video controls playsinline preload="none" poster="assets/store-preview.jpg" aria-label="胡家嘴商品导览视频">
+      <source src="assets/store-intro.mp4" type="video/mp4">
+      <a href="assets/store-intro.mp4">打开商品导览视频</a>
+    </video>
+    <div class="showcase-copy"><h2 id="showcase-title">看看胡家嘴的商品</h2><p>用旧店商品图制作的简短导览，看看粉壳绿壳土鸡蛋、土鸡和鲜活甲鱼。</p>
+      <a class="small-link" href="assets/store-intro.mp4">单独打开视频 <span aria-hidden="true">↗</span></a>
+    </div>
+  </section>
+  <section id="staff" class="staff" aria-labelledby="staff-title">
+    <div><h2 id="staff-title">员工工作台</h2><p>员工录订单、发货、签收。老板在首页看今日经营和员工办理记录。</p><p class="connection-note">先连接公司 NetBird，再用员工账号登录。微信打不开时，从右上角菜单选择「在浏览器打开」，再点下面的入口。</p></div>
+    <a class="work-link" href="http://100.73.63.234:8784/workbench">进入员工系统 <span aria-hidden="true">↗</span></a>
+  </section>
+</main>
+<footer class="shell"><span>湖北胡家嘴生态农业有限公司</span><a href="https://hujiazui-purchase.eu1.netbird.services/buy#inquiry">团餐与批量采购 <span aria-hidden="true">↗</span></a></footer>
 </body>
 </html>
